@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔍 Real-Time Object Detection</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>🔍 Real-Time Object Detection</h1>
+
+    <div class="video-container">
+      <img id="videoFeed" src="{{ url_for('video') }}" alt="Live Video Stream">
+    </div>
+
+    <div class="controls">
+      <button onclick="startDetection()">▶ Start</button>
+      <button onclick="stopDetection()">⏸ Stop</button>
+    </div>
+
+    <h2>📋 Detected Objects</h2>
+    <ul id="objectList"></ul>
+  </div>
+
+  <script>
+    let running = true;
+    function startDetection() { running = true; }
+    function stopDetection() { running = false; }
+
+    async function fetchObjects() {
+      const res = await fetch('/objects');
+      const data = await res.json();
+      const list = document.getElementById('objectList');
+      list.innerHTML = "";
+
+      if (running) {
+        data.detected.forEach(obj => {
+          let li = document.createElement("li");
+          li.textContent = obj;
+          list.appendChild(li);
+        });
+      }
+    }
+
+    setInterval(fetchObjects, 1000); // update every 1 sec
+  </script>
+</body>
+</html>
